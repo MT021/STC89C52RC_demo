@@ -35,9 +35,11 @@ void main()
 	//PWM_Motor
 	unsigned char op_counts = 0;
 	unsigned char pwm_motor_threshold = 1;
+	float pwm_motor_threshold_rate = 0.0;
+//	unsigned char pwm_motor_threshold = 1;
 	char pwm_motor_dirt = 1;
 //	Timer0Init();
-	PWM_Motor_Init();
+//	PWM_Motor_Init();
 //	PWM_Init(0xAE, 0xFF, 10, 5);
 
 	while(1)
@@ -151,48 +153,60 @@ void main()
 				break;
 		}
 
-				//adc
-				XPT2046_ADC_Value = xpt2046_readADC(XPT2046_target);		
-				smg_value_buf[0] = get_smg_code(XPT2046_ADC_Value / 1000);
-				smg_value_buf[1] = get_smg_code(XPT2046_ADC_Value / 100 % 10);
-				smg_value_buf[2] = get_smg_code(XPT2046_ADC_Value / 10 % 10);
-				smg_value_buf[3] = get_smg_code(XPT2046_ADC_Value % 10);
-				
-				//ds18b20
-				ds18b20_temp  = ds18b20_readtemperature() * 10;
-			
-			
-				if(ds18b20_temp < 0)
-				{
-					smg_value_buf[4] = 0x40;
-					ds18b20_temp = -ds18b20_temp;
-				}
-				else
-				{
-					smg_value_buf[4] = 0x00;
-				}
-				smg_value_buf[5] = get_smg_code(ds18b20_temp / 100);
-				smg_value_buf[6] = get_smg_code((ds18b20_temp / 10) % 10) | 0x80;
-				smg_value_buf[7] = get_smg_code(ds18b20_temp % 10);
-
-//			set_smg_value_buf(smg_value_buf);
-				smg_display(smg_value_buf, 1);
-			
 				op_counts++;
-				op_counts %= 2;
+				op_counts %= 50;
 				if(0 == op_counts)
 				{
-					pwm_motor_threshold += pwm_motor_dirt;
-					PWM_Motor_Set_Threshold(pwm_motor_threshold);
-					if(21 == pwm_motor_threshold)
+					//adc
+					XPT2046_ADC_Value = xpt2046_readADC(XPT2046_target);		
+					smg_value_buf[0] = get_smg_code(XPT2046_ADC_Value / 1000);
+					smg_value_buf[1] = get_smg_code(XPT2046_ADC_Value / 100 % 10);
+					smg_value_buf[2] = get_smg_code(XPT2046_ADC_Value / 10 % 10);
+					smg_value_buf[3] = get_smg_code(XPT2046_ADC_Value % 10);
+					
+					//ds18b20
+					ds18b20_temp  = ds18b20_readtemperature() * 10;
+				
+				
+					if(ds18b20_temp < 0)
 					{
-						pwm_motor_dirt = -1;
+						smg_value_buf[4] = 0x40;
+						ds18b20_temp = -ds18b20_temp;
 					}
-					if(4 == pwm_motor_threshold)
+					else
 					{
-						pwm_motor_dirt = 1;
+						smg_value_buf[4] = 0x00;
 					}
+					smg_value_buf[5] = get_smg_code(ds18b20_temp / 100);
+					smg_value_buf[6] = get_smg_code((ds18b20_temp / 10) % 10) | 0x80;
+					smg_value_buf[7] = get_smg_code(ds18b20_temp % 10);
+
+	//			set_smg_value_buf(smg_value_buf);
+//					smg_display(smg_value_buf, 1);
+				
+					//PWM_Motor
+//					pwm_motor_threshold_rate = XPT2046_ADC_Value / 4096.0;
+//					pwm_motor_threshold = 4 + pwm_motor_threshold_rate * 17;
+//					PWM_Motor_Set_Threshold(pwm_motor_threshold);				
 				}
+				//show smg
+				smg_display(smg_value_buf, 1);
+
+//				op_counts++;
+//				op_counts %= 2;
+//				if(0 == op_counts)
+//				{
+//					pwm_motor_threshold += pwm_motor_dirt;
+//					PWM_Motor_Set_Threshold(pwm_motor_threshold);
+//					if(21 == pwm_motor_threshold)
+//					{
+//						pwm_motor_dirt = -1;
+//					}
+//					if(4 == pwm_motor_threshold)
+//					{
+//						pwm_motor_dirt = 1;
+//					}
+//				}
 			
 			
 			//matrixled

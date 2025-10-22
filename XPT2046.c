@@ -1,4 +1,5 @@
 #include <REGX52.H>
+#include "intrins.h"
 //#include "delay.h"
 // #include "XPT2046.h"
 
@@ -35,24 +36,31 @@ unsigned int xpt2046_readADC(unsigned char cmd)
 	unsigned int adc = 0;
 
 	XPT2046_DCLK = 0;
+	_nop_();
 	XPT2046_CS = 0;
-		
+	_nop_();
 	for(i = 0;i < 8;i++)
 	{
 		XPT2046_DIN = cmd >> 7;
 		cmd <<= 1;
 		XPT2046_DCLK = 0;
+		_nop_();
 		XPT2046_DCLK = 1;	 	
+		_nop_();
 	}
-
+	for(i=6; i>0; i--); //delay for calc
 	XPT2046_DCLK = 1;
+	_nop_();
 	XPT2046_DCLK = 0;
+	_nop_();
 	
 	for(i = 0;i < 12;i++)
 	{
 		adc <<= 1;
 		XPT2046_DCLK = 1;
+		_nop_();
 		XPT2046_DCLK = 0;
+		_nop_();
 		adc |= XPT2046_DOUT; 	
 	}
 	

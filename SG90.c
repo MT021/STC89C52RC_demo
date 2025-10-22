@@ -16,22 +16,31 @@ unsigned char g_pwm_motor_threshold = 1;
 
 void PWM_Motor_Init()
 {
-	TMOD &= 0x0F;	
-	TMOD |= 0x10;	
+//	TMOD &= 0x0F;	
+//	TMOD |= 0x10;	
 //	TL1 = 0x33;			//500us
 //	TH1 = 0xFE;
-	TL1 = 0xA4;		//100us
-	TH1 = 0xFF;
-	TF1 = 0;	
-	TR1 = 1;
-	ET1 = 1;
+//	TL1 = 0xA4;		//100us
+//	TH1 = 0xFF;
+//	TF1 = 0;	
+//	TR1 = 1;
+//	ET1 = 1;
+//	EA = 1;
+	
+	TMOD &= 0xF0;		
+	TMOD |= 0x01;		
+	TL0 = 0xA4;		//100us
+	TH0 = 0xFF;		
+	TF0 = 0;	
+	TR0 = 1;	
+	ET0 = 1;
 	EA = 1;
 	
 	PWM_Motor = 1;
 
 }
 
-void PWM_Motor_Timer1Routine() interrupt 3
+void PWM_Motor_Timer0Routine() interrupt 1
 {
 	static unsigned char counter = 0;
 //	static unsigned int looptime = 0;
@@ -39,8 +48,12 @@ void PWM_Motor_Timer1Routine() interrupt 3
 	
 //	TL1 = 0x33; //500us
 //	TH1 = 0xFE;
-	TL1 = 0xA4;		//100us
-	TH1 = 0xFF;
+//	TL1 = 0xA4;		//100us
+//	TH1 = 0xFF;
+	
+	TL0 = 0xA4;		//100us
+	TH0 = 0xFF;		
+	
 	counter++;
 //	counter %= 40;//500us * 40 = 20ms
 	counter %= 200;//100us * 200 = 20ms
